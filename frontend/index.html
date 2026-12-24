@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FestPass | Festival Schedule</title>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>FestPass</h1>
+        <p>Discover. Participate. Experience.</p>
+
+        <nav>
+            <a href="index.html">Festival Schedule</a>
+            <a href="schedule.html">My Bookings</a>
+            <a href="staff.html">Staff Dashboard</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section id="welcome">
+            <h2>Festival Sessions</h2>
+            <p>Explore the sessions and reserve your place.</p>
+        </section>
+
+        <section id="filters">
+            <h3>Find a Session</h3>
+
+            <label for="day-filter">Filter by day:</label>
+            <select id="day-filter">
+    <option value="all">All Days</option>
+    <option value="Day 1">Day 1</option>
+    <option value="Day 2">Day 2</option>
+</select>
+
+            <label for="venue-filter">Filter by venue:</label>
+            <select id="venue-filter">
+                <option value="all">All Venues</option>
+                <option value="Hall A">Hall A</option>
+                <option value="Hall B">Hall B</option>
+                <option value="Hall C">Hall C</option>
+            </select>
+        </section>
+
+        <section id="sessions">
+            <h3>Available Sessions</h3>
+
+            <div id="session-list">
+                <!-- Session details will be displayed here -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>FestPass &copy; 2026 | College Festival Booking System</p>
+    </footer>
+
+    <script src="main.js"></script>
+
+</body>
+</html>
