@@ -1,60 +1,45 @@
 
-// Sample festival session data
+// Sessions will be loaded from the Django backend
+let sessions = [];
 
-
-const sessions = [
-    {
-        id: 1,
-        title: "Pottery",
-        day: "Day 1",
-        venue: "Hall A",
-        startTime: "10:00 AM",
-        endTime: "11:00 AM",
-        startMinutes: 600,
-        endMinutes: 660,
-        capacity: 2,
-        seatsLeft: 2
-        
-    },
-    {
-        id: 2,
-        title: "Improv",
-        day: "Day 1",
-        venue: "Hall B",
-        startTime: "10:30 AM",
-        endTime: "11:30 AM",
-        startMinutes: 630,
-        endMinutes: 690,
-        capacity: 3,
-        seatsLeft: 3
-        
-    },
-    {
-        id: 3,
-        title: "Guitar",
-        day: "Day 2",
-        venue: "Hall C",
-        startTime: "11:00 AM",
-        endTime: "12:00 PM",
-        startMinutes: 660,
-        endMinutes: 720,
-        capacity: 1,
-        seatsLeft: 1
-        
-    }
-];
-// Stores the sessions reserved by the student
+// Stores student bookings temporarily
 let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
 
-sessions.forEach(function(session) {
+// Convert backend session data into frontend format
+function formatSession(session) {
 
-    const bookedCount = bookings.filter(function(booking) {
-        return booking.sessionId === session.id;
-    }).length;
+    const start = new Date(session.starts_at);
+    const end = new Date(session.ends_at);
 
-    session.seatsLeft = session.capacity - bookedCount;
+    const festivalStart = new Date("2027-01-05T00:00:00Z");
 
-});
+    const dayNumber = Math.floor(
+        (Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()) -
+        Date.UTC(festivalStart.getUTCFullYear(), festivalStart.getUTCMonth(), festivalStart.getUTCDate()))
+        / (1000 * 60 * 60 * 24)
+    ) + 1;
+
+    return {
+        id: session.id,
+        title: session.title,
+        day: `Day ${dayNumber}`,
+        venue: session.venue,
+        startTime: start.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "UTC"
+        }),
+        endTime: end.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "UTC"
+        }),
+        startMinutes: start.getUTCHours() * 60 + start.getUTCMinutes(),
+        endMinutes: end.getUTCHours() * 60 + end.getUTCMinutes(),
+       capacity: session.capacity,
+       seatsLeft: session.seats_left
+    };
+}
 
 // Get the session container from HTML
 const sessionList = document.getElementById("session-list");
@@ -93,9 +78,29 @@ card.innerHTML = `
     });
 }
 
-// Display all sessions initially
+// Load sessions from Django backend
+async function loadSessions() {
+
+    try {
+        const data = await getSessions();
+
+        sessions = data.map(formatSession);
+
+        displaySessions(sessions);
+
+    } catch (error) {
+        console.error("Error loading sessions:", error);
+
+        if (sessionList) {
+            sessionList.innerHTML =
+                "<p>Unable to load sessions. Please try again.</p>";
+        }
+    }
+}
+
+// Display sessions initially
 if (sessionList) {
-    displaySessions(sessions);
+    loadSessions();
 }
 const dayFilter = document.getElementById("day-filter");
 const venueFilter = document.getElementById("venue-filter");
@@ -126,32 +131,20 @@ if (dayFilter && venueFilter) {
 
 
    
-function reserveSession(sessionId) {
+async function reserveSession(sessionId) {
 
-    const selectedSession = sessions.find(function(session) {
-        return session.id === sessionId;
-    });
+    try {
+        await createBooking(sessionId);
 
-    if (selectedSession.seatsLeft <= 0) {
-        alert("Sorry, no seats available!");
-        return;
+        alert("Reservation successful!");
+
+        await loadSessions();
+
+    } catch (error) {
+
+        alert(error.message);
+
     }
-
-    if (hasTimeConflict(selectedSession)) {
-        alert("Booking failed! You already have a session at this time.");
-        return;
-    }
-
-    selectedSession.seatsLeft--;
-
-    bookings.push({
-        sessionId: selectedSession.id
-    });
-    localStorage.setItem("bookings", JSON.stringify(bookings));
-
-    alert("Reservation successful!");
-
-    applyFilters();
 }
  
 function hasTimeConflict(newSession) {
@@ -175,74 +168,113 @@ function hasTimeConflict(newSession) {
     });
 }
 
-function cancelBooking(sessionId) {
+async function cancelBookingFromPage(bookingId) {
 
-    // Find the booking to cancel
-    const bookingIndex = bookings.findIndex(function(booking) {
-        return booking.sessionId === sessionId;
-    });
+    const confirmCancel = confirm(
+        "Are you sure you want to cancel this booking?"
+    );
 
-    // Check whether the booking exists
-    if (bookingIndex === -1) {
-        alert("Booking not found!");
-        return;
+    if (!confirmCancel) return;
+
+    try {
+
+        // Send cancellation request to Django
+        await cancelBooking(bookingId);
+
+        alert("Booking cancelled successfully!");
+
+        // Refresh the bookings page
+        await displayBookings();
+
+        // Refresh the available seats on the timetable
+        await loadSessions();
+
+    } catch (error) {
+
+        alert(error.message);
+
     }
-
-    // Remove the booking
-    bookings.splice(bookingIndex, 1);
-    localStorage.setItem("bookings", JSON.stringify(bookings));
-    displayBookings();
-    // Find the corresponding session
-    const selectedSession = sessions.find(function(session) {
-        return session.id === sessionId;
-    });
-
-    // Restore one available seat
-    selectedSession.seatsLeft++;
-
-    alert("Booking cancelled successfully!");
-
-    // Refresh the timetable
-    applyFilters();
 }
 
-function displayBookings() {
+async function displayBookings() {
 
     const bookingList = document.getElementById("booking-list");
 
     if (!bookingList) return;
 
-    bookingList.innerHTML = "";
+    bookingList.innerHTML = "<p>Loading your bookings...</p>";
 
-    if (bookings.length === 0) {
-        bookingList.innerHTML = "<p>You have no bookings yet.</p>";
-        return;
-    }
+    try {
 
-    bookings.forEach(function(booking) {
+        // Get bookings and sessions from Django
+        const bookingData = await getMyBookings();
+        const sessionData = await getSessions();
 
-        const session = sessions.find(function(item) {
-            return item.id === booking.sessionId;
+        bookingList.innerHTML = "";
+
+        if (bookingData.length === 0) {
+            bookingList.innerHTML = "<p>You have no bookings yet.</p>";
+            return;
+        }
+
+        bookingData.forEach(function(booking) {
+
+            // Find the session linked to this booking
+            const session = sessionData.find(function(item) {
+                return item.id === booking.session;
+            });
+
+            if (!session) return;
+
+            const formattedSession = formatSession(session);
+
+            const card = document.createElement("div");
+
+            card.className = "booking-card";
+
+            card.innerHTML = `
+                <h3>${formattedSession.title}</h3>
+                <p>Day: ${formattedSession.day}</p>
+                <p>Venue: ${formattedSession.venue}</p>
+                <p>Time: ${formattedSession.startTime} - ${formattedSession.endTime}</p>
+                <button onclick="cancelBookingFromPage(${booking.id})">
+                    Cancel Booking
+                </button>
+            `;
+
+            bookingList.appendChild(card);
+
         });
 
-        if (!session) return;
+    } catch (error) {
 
-        const card = document.createElement("div");
+        console.error("Error loading bookings:", error);
 
-        card.className = "booking-card";
+        bookingList.innerHTML =
+            `<p>${error.message}</p>`;
 
-        card.innerHTML = `
-            <h3>${session.title}</h3>
-            <p>Day: ${session.day}</p>
-            <p>Venue: ${session.venue}</p>
-            <p>Time: ${session.startTime} - ${session.endTime}</p>
-            <button onclick="cancelBooking(${session.id})">
-                Cancel Booking
-            </button>
-        `;
-
-        bookingList.appendChild(card);
-
-    });
+    }
 }
 displayBookings();
+// Student login
+const loginForm = document.getElementById("login-form");
+const loginMessage = document.getElementById("login-message");
+
+if (loginForm) {
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        try {
+            await login(username, password);
+
+            loginMessage.textContent = "Login successful!";
+            loginForm.reset();
+
+        } catch (error) {
+            loginMessage.textContent = error.message;
+        }
+    });
+}

@@ -24,10 +24,26 @@
 
     <main>
 
-        <section id="welcome">
-            <h2>Festival Sessions</h2>
-            <p>Explore the sessions and reserve your place.</p>
-        </section>
+       <section id="welcome">
+    <h2>Festival Sessions</h2>
+    <p>Explore the sessions and reserve your place.</p>
+</section>
+
+<section id="login-section">
+    <h3>Student Login</h3>
+
+    <form id="login-form">
+        <label for="username">Username:</label>
+        <input type="text" id="username" required>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p id="login-message"></p>
+</section>
 
         <section id="filters">
             <h3>Find a Session</h3>
@@ -62,7 +78,8 @@
         <p>FestPass &copy; 2026 | College Festival Booking System</p>
     </footer>
 
-    <script src="main.js"></script>
+   <script src="api.js"></script>
+   <script src="main.js"></script>
 
 </body>
 </html>

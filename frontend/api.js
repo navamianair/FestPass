@@ -1,0 +1,102 @@
+const API_BASE_URL = "http://127.0.0.1:8000/api";
+
+// Login
+async function login(username, password) {
+    const response = await fetch(`${API_BASE_URL}/login/`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: username,
+            password: password
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error("Login failed. Check your username and password.");
+    }
+
+    localStorage.setItem("festpass_token", data.token);
+    localStorage.setItem("festpass_username", data.username);
+
+    return data;
+}
+
+// Authentication headers
+function getAuthHeaders() {
+    const token = localStorage.getItem("festpass_token");
+
+    if (!token) {
+        throw new Error("Please log in first.");
+    }
+
+    return {
+        "Content-Type": "application/json",
+        "Authorization": `Token ${token}`
+    };
+}
+
+// Get all sessions
+async function getSessions() {
+    const response = await fetch(`${API_BASE_URL}/sessions/`);
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch sessions");
+    }
+
+    return await response.json();
+}
+
+// Create booking
+async function createBooking(sessionId) {
+    const response = await fetch(`${API_BASE_URL}/bookings/`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+            session: sessionId
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.session?.[0] || "Booking failed"
+        );
+    }
+
+    return data;
+}
+
+// Get my bookings
+async function getMyBookings() {
+    const response = await fetch(`${API_BASE_URL}/my-bookings/`, {
+        headers: getAuthHeaders()
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch your bookings");
+    }
+
+    return await response.json();
+}
+
+// Cancel booking
+async function cancelBooking(bookingId) {
+    const response = await fetch(
+        `${API_BASE_URL}/bookings/${bookingId}/cancel/`,
+        {
+            method: "DELETE",
+            headers: getAuthHeaders()
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to cancel booking");
+    }
+
+    return true;
+}
