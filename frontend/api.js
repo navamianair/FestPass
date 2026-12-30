@@ -21,6 +21,7 @@ async function login(username, password) {
 
     localStorage.setItem("festpass_token", data.token);
     localStorage.setItem("festpass_username", data.username);
+    localStorage.setItem("festpass_is_staff", data.is_staff);
 
     return data;
 }
@@ -99,4 +100,42 @@ async function cancelBooking(bookingId) {
     }
 
     return true;
+
+}
+// Create a new festival session
+async function createSession(sessionData) {
+
+    const response = await fetch(`${API_BASE_URL}/sessions/create/`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify(sessionData)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(JSON.stringify(data));
+    }
+
+    return data;
+}
+// Update an existing festival session
+async function updateSession(sessionId, sessionData) {
+
+    const response = await fetch(
+        `${API_BASE_URL}/sessions/${sessionId}/`,
+        {
+            method: "PATCH",
+            headers: getAuthHeaders(),
+            body: JSON.stringify(sessionData)
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(JSON.stringify(data));
+    }
+
+    return data;
 }

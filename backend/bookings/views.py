@@ -58,8 +58,8 @@ class LoginView(ObtainAuthToken):
         return Response({
             'token': token.key,
             'user_id': user.id,
-            'username': user.username
+            'username': user.username,
+            'is_staff': user.is_staff
         }, status=status.HTTP_200_OK)
- 
   
 

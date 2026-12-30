@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FestPass - Staff Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>FestPass</h1>
+        <nav>
+            <a href="index.html">Festival Schedule</a>
+            <a href="schedule.html">My Bookings</a>
+            <a href="staff.html">Staff Dashboard</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="staff-content">
+
+            <h2>Staff Dashboard</h2>
+            <p>Manage festival sessions here.</p>
+
+            <!-- Manage Existing Sessions -->
+            <section class="staff-section">
+                <h3>Manage Existing Sessions</h3>
+
+                <div id="staff-session-list">
+                    <p>Loading sessions...</p>
+                </div>
+            </section>
+
+            <!-- Edit Session -->
+            <section class="staff-section" id="edit-session-section" hidden>
+                <h3>Edit Session</h3>
+
+                <form id="edit-session-form">
+
+                    <label for="edit-title">Session Title</label>
+                    <input type="text" id="edit-title" required>
+
+                    <label for="edit-venue">Venue</label>
+                    <input type="text" id="edit-venue" required>
+
+                    <label for="edit-starts-at">Start Date and Time</label>
+                    <input type="datetime-local" id="edit-starts-at" required>
+
+                    <label for="edit-ends-at">End Date and Time</label>
+                    <input type="datetime-local" id="edit-ends-at" required>
+
+                    <label for="edit-capacity">Total Capacity</label>
+                    <input type="number" id="edit-capacity" min="0" required>
+
+                    <button type="submit">Save Changes</button>
+                    <button type="button" id="cancel-edit">Cancel</button>
+
+                </form>
+            </section>
+
+            <!-- Create New Session -->
+            <section class="staff-section">
+                <h3>Create New Session</h3>
+
+                <form id="create-session-form">
+
+                    <label for="title">Session Title</label>
+                    <input type="text" id="title" required>
+
+                    <label for="venue">Venue</label>
+                    <input type="text" id="venue" required>
+
+                    <label for="starts-at">Start Date and Time</label>
+                    <input type="datetime-local" id="starts-at" required>
+
+                    <label for="ends-at">End Date and Time</label>
+                    <input type="datetime-local" id="ends-at" required>
+
+                    <label for="capacity">Total Capacity</label>
+                    <input type="number" id="capacity" min="1" required>
+
+                    <button type="submit">Create Session</button>
+
+                </form>
+            </section>
+
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="staff.js"></script>
+
+</body>
+</html>
