@@ -1,5 +1,5 @@
 const API_BASE_URL = "http://127.0.0.1:8000/api";
-
+const API_BASE_URL = "https://festpass-production-30c6fbf9.up.railway.app/api";
 // Login
 async function login(username, password) {
     const response = await fetch(`${API_BASE_URL}/login/`, {
