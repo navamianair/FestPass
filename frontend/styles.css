@@ -1,0 +1,408 @@
+
+/* =====================================
+   FESTPASS — GLOBAL DESIGN SYSTEM
+===================================== */
+
+:root {
+    --navy: #17172b;
+    --navy-light: #252542;
+    --purple: #7255d9;
+    --purple-dark: #5940b8;
+    --coral: #ff795e;
+    --cream: #f7f4ee;
+    --white: #ffffff;
+    --text: #29283b;
+    --muted: #77758a;
+    --border: #e9e6ef;
+    --success: #23845c;
+    --shadow: 0 8px 30px rgba(30, 25, 65, 0.08);
+    --radius: 16px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+/* =====================================
+   HEADER AND NAVIGATION
+===================================== */
+
+header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 25px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+header h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+header > p {
+    color: #c9c4e0;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    padding: 10px 16px;
+    border-radius: 9px;
+    color: #e3e0f0;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+nav a:hover {
+    background: var(--navy-light);
+    color: white;
+}
+
+/* =====================================
+   MAIN LAYOUT
+===================================== */
+
+main {
+    width: min(1120px, 88%);
+    margin: 45px auto;
+}
+
+section {
+    margin-bottom: 30px;
+}
+
+section h2 {
+    font-size: 28px;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.7px;
+}
+
+section h3 {
+    font-size: 19px;
+    color: var(--navy);
+    margin-bottom: 18px;
+}
+
+section > p {
+    color: var(--muted);
+}
+
+/* =====================================
+   WELCOME / HERO
+===================================== */
+
+#welcome {
+    background: linear-gradient(120deg, #252047, #7255d9);
+    color: white;
+    padding: 48px;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+}
+
+#welcome h2 {
+    color: white;
+    font-size: clamp(28px, 4vw, 42px);
+    margin-bottom: 12px;
+}
+
+#welcome p {
+    color: #e0daf8;
+    font-size: 16px;
+}
+
+/* =====================================
+   GENERAL CARDS
+===================================== */
+
+#login-section,
+#filters,
+#sessions,
+#edit-session-section,
+#staff-content {
+    background: var(--white);
+    padding: 28px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.session-card,
+.booking-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.session-card:hover,
+.booking-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+}
+
+.session-card h4,
+.booking-card h4 {
+    font-size: 19px;
+    color: var(--navy);
+    margin-bottom: 12px;
+}
+
+.session-card p,
+.booking-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+/* Session grids */
+
+#session-list,
+#staff-session-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+    gap: 20px;
+}
+
+/* =====================================
+   FORMS AND INPUTS
+===================================== */
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fcfbfe;
+    color: var(--text);
+    outline: none;
+    transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(114, 85, 217, 0.12);
+}
+
+input::placeholder {
+    color: #aaa6b6;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+button {
+    width: fit-content;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 9px;
+    background: var(--purple);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:hover {
+    background: var(--purple-dark);
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.session-card button {
+    margin-top: 14px;
+}
+
+/* =====================================
+   FILTERS
+===================================== */
+
+#filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+#filters h3 {
+    width: 100%;
+    margin-bottom: 2px;
+}
+
+#filters label {
+    margin-left: 5px;
+}
+
+#filters select {
+    width: auto;
+    min-width: 135px;
+}
+
+/* =====================================
+   MESSAGES
+===================================== */
+
+#login-message {
+    font-size: 14px;
+    color: var(--success);
+    margin-top: 8px;
+}
+
+.error,
+.error-message {
+    color: #c0392b;
+}
+
+.success,
+.success-message {
+    color: var(--success);
+}
+
+/* =====================================
+   STAFF DASHBOARD
+===================================== */
+
+#staff-content h2 {
+    margin-bottom: 15px;
+}
+
+#staff-content section {
+    margin-top: 25px;
+}
+
+#staff-content form {
+    max-width: 650px;
+}
+
+#edit-session-section[hidden] {
+    display: none;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+footer {
+    margin-top: 60px;
+    padding: 25px;
+    background: var(--navy);
+    color: #c9c4e0;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 700px) {
+
+    header {
+        padding: 22px 6%;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    nav {
+        width: 100%;
+    }
+
+    nav a {
+        padding: 9px 11px;
+        font-size: 12px;
+    }
+
+    main {
+        width: 92%;
+        margin: 25px auto;
+    }
+
+    #welcome {
+        padding: 30px 23px;
+    }
+
+    #login-section,
+    #filters,
+    #sessions,
+    #edit-session-section,
+    #staff-content {
+        padding: 20px;
+    }
+
+    #filters {
+        align-items: stretch;
+    }
+
+    #filters select {
+        width: 100%;
+    }
+
+    #session-list,
+    #staff-session-list {
+        grid-template-columns: 1fr;
+    }
+
+    button {
+        max-width: 100%;
+    }
+}

@@ -42,11 +42,15 @@ if (!token) {
             };
 
             try {
-                await createSession(sessionData);
-                alert("Session created successfully!");
-                createSessionForm.reset();
+    await createSession(sessionData);
 
-            } catch (error) {
+    alert("Session created successfully!");
+
+    createSessionForm.reset();
+
+    await loadStaffSessions();
+
+} catch (error) {
                 alert("Failed to create session: " + error.message);
             }
         });
