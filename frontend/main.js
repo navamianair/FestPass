@@ -209,6 +209,36 @@ async function displayBookings() {
         // Get bookings and sessions from Django
         const bookingData = await getMyBookings();
         const sessionData = await getSessions();
+        // Update student profile information
+const profileUsername = document.getElementById("profile-username");
+const totalBookings = document.getElementById("total-bookings");
+const upcomingSessions = document.getElementById("upcoming-sessions");
+
+if (profileUsername) {
+    profileUsername.textContent =
+        localStorage.getItem("festpass_username") || "Student";
+}
+
+if (totalBookings) {
+    totalBookings.textContent = bookingData.length;
+}
+
+if (upcomingSessions) {
+
+    const now = new Date();
+
+    const upcomingCount = bookingData.filter(function(booking) {
+
+        const session = sessionData.find(function(item) {
+            return item.id === booking.session;
+        });
+
+        return session && new Date(session.starts_at) > now;
+
+    }).length;
+
+    upcomingSessions.textContent = upcomingCount;
+}
 
         bookingList.innerHTML = "";
 

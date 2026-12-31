@@ -406,3 +406,57 @@ footer {
         max-width: 100%;
     }
 }
+/* =====================================
+   STUDENT PROFILE
+===================================== */
+
+.profile-section {
+    background: var(--white);
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.profile-section h2 {
+    margin-bottom: 22px;
+}
+
+.profile-card {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.profile-card p {
+    background: #f7f5fc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.profile-card strong {
+    display: block;
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.profile-card span {
+    display: block;
+    color: var(--purple);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* Mobile layout */
+@media (max-width: 700px) {
+    .profile-section {
+        padding: 20px;
+    }
+
+    .profile-card {
+        grid-template-columns: 1fr;
+    }
+}
