@@ -30,6 +30,28 @@
 </section>
 
 <section id="login-section">
+    <div id="login-area">
+        <h3>Student Login</h3>
+
+        <form id="login-form">
+            <label for="username">Username:</label>
+            <input type="text" id="username" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p id="login-message"></p>
+    </div>
+
+    <div id="user-area" style="display: none;">
+        <h3 id="user-welcome"></h3>
+        <p>You are logged in. You can now reserve festival sessions.</p>
+        <button type="button" id="logout-button">Logout</button>
+    </div>
+</section>
     <h3>Student Login</h3>
 
     <form id="login-form">

@@ -256,25 +256,83 @@ async function displayBookings() {
     }
 }
 displayBookings();
-// Student login
+// Student login and logout
+
 const loginForm = document.getElementById("login-form");
 const loginMessage = document.getElementById("login-message");
 
+const loginArea = document.getElementById("login-area");
+const userArea = document.getElementById("user-area");
+const userWelcome = document.getElementById("user-welcome");
+const logoutButton = document.getElementById("logout-button");
+
+// Update the interface based on login status
+function updateLoginDisplay() {
+
+    const token = localStorage.getItem("festpass_token");
+    const username = localStorage.getItem("festpass_username");
+
+    if (!loginArea || !userArea) return;
+
+    if (token && username) {
+
+        loginArea.style.display = "none";
+        userArea.style.display = "block";
+
+        userWelcome.textContent = `Welcome, ${username}!`;
+
+    } else {
+
+        loginArea.style.display = "block";
+        userArea.style.display = "none";
+
+    }
+}
+// Handle login
 if (loginForm) {
+
     loginForm.addEventListener("submit", async function(event) {
+
         event.preventDefault();
 
         const username = document.getElementById("username").value;
         const password = document.getElementById("password").value;
 
         try {
-            await login(username, password);
+
+            const data = await login(username, password);
 
             loginMessage.textContent = "Login successful!";
             loginForm.reset();
 
+            updateLoginDisplay();
+
         } catch (error) {
+
             loginMessage.textContent = error.message;
+
         }
+
     });
+
 }
+
+// Handle logout
+if (logoutButton) {
+
+    logoutButton.addEventListener("click", function() {
+
+        localStorage.removeItem("festpass_token");
+        localStorage.removeItem("festpass_username");
+        localStorage.removeItem("festpass_is_staff");
+
+        loginMessage.textContent = "You have logged out successfully.";
+
+        updateLoginDisplay();
+
+    });
+
+}
+
+// Check login status when the page loads
+updateLoginDisplay();
