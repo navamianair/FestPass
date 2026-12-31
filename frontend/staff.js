@@ -9,21 +9,12 @@ const staffContent = document.getElementById("staff-content");
 
 // Check access permissions
 if (!token) {
-    staffContent.innerHTML = `
-        <h2>Login Required</h2>
-        <p>Please log in to access the Staff Dashboard.</p>
-        <a href="index.html">Go to Login</a>
-    `;
+    window.location.href = "login.html";
 
 } else if (isStaff !== "true") {
-    staffContent.innerHTML = `
-        <h2>Access Denied</h2>
-        <p>You do not have permission to access this page.</p>
-        <a href="index.html">Return to Festival Schedule</a>
-    `;
+    window.location.href = "index.html";
 
 } else {
-
     // Handle session creation
     const createSessionForm =
         document.getElementById("create-session-form");
@@ -196,6 +187,27 @@ if (cancelEditButton) {
         document.getElementById("edit-session-section").hidden = true;
         editingSessionId = null;
         editSessionForm.reset();
+
+    });
+}
+// Display staff username
+const staffWelcome = document.getElementById("staff-welcome");
+
+if (staffWelcome && username) {
+    staffWelcome.textContent = `Welcome, ${username}!`;
+}
+
+// Handle staff logout
+const staffLogoutButton = document.getElementById("staff-logout-button");
+
+if (staffLogoutButton) {
+    staffLogoutButton.addEventListener("click", function() {
+
+        localStorage.removeItem("festpass_token");
+        localStorage.removeItem("festpass_username");
+        localStorage.removeItem("festpass_is_staff");
+
+        window.location.href = "login.html";
 
     });
 }

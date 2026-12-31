@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FestPass | Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>FestPass</h1>
+        <p>Discover. Participate. Experience.</p>
+    </header>
+
+    <main>
+        <section id="login-section">
+            <h2>Welcome to FestPass</h2>
+            <p>Log in to continue to your dashboard.</p>
+
+            <form id="login-form">
+                <label for="username">Username:</label>
+                <input type="text" id="username" required>
+
+                <label for="password">Password:</label>
+                <input type="password" id="password" required>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <p id="login-message"></p>
+        </section>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="login.js"></script>
+
+</body>
+</html>
