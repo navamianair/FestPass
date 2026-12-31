@@ -1,3 +1,4 @@
+
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from .models import Session, Booking
@@ -6,6 +7,11 @@ from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
 from rest_framework import generics, status
+from .serializers import (
+    SessionSerializer,
+    BookingSerializer,
+    RegistrationSerializer
+)
 
 
 class SessionListView(generics.ListAPIView):
@@ -62,4 +68,6 @@ class LoginView(ObtainAuthToken):
             'is_staff': user.is_staff
         }, status=status.HTTP_200_OK)
   
-
+class RegisterView(generics.CreateAPIView):
+    serializer_class = RegistrationSerializer
+    permission_classes = []

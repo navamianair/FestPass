@@ -8,6 +8,7 @@ from .views import (
     SessionCreateView,
     SessionUpdateView,
     LoginView,
+    RegisterView,
 )
 
 urlpatterns = [
@@ -18,4 +19,5 @@ urlpatterns = [
     path('bookings/<int:pk>/cancel/', BookingDeleteView.as_view(), name='booking-cancel'),
     path('sessions/<int:pk>/', SessionUpdateView.as_view(), name='session-update'),
     path('login/', LoginView.as_view(), name='login'),
+path('register/', RegisterView.as_view(), name='register'),
 ]

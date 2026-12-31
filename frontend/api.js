@@ -1,5 +1,4 @@
-const API_BASE_URL = "https://festpass-production-30c6fbf9.up.railway.app/api";
-// Login
+const API_BASE_URL = "https://festpass-production-30c6fbf9.up.railway.app/api";// Login
 async function login(username, password) {
     const response = await fetch(`${API_BASE_URL}/login/`, {
         method: "POST",
@@ -134,6 +133,43 @@ async function updateSession(sessionId, sessionData) {
 
     if (!response.ok) {
         throw new Error(JSON.stringify(data));
+    }
+
+    return data;
+}
+
+// Register a new student account
+async function registerUser(username, password, passwordConfirm) {
+
+    const response = await fetch(`${API_BASE_URL}/register/`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: username,
+            password: password,
+            password_confirm: passwordConfirm
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+
+        if (data.username) {
+            throw new Error(data.username[0]);
+        }
+
+        if (data.password) {
+            throw new Error(data.password[0]);
+        }
+
+        if (data.non_field_errors) {
+            throw new Error(data.non_field_errors[0]);
+        }
+
+        throw new Error("Registration failed. Please try again.");
     }
 
     return data;
