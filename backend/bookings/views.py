@@ -34,12 +34,20 @@ class BookingListView(generics.ListAPIView):
     def get_queryset(self):
         return Booking.objects.filter(student=self.request.user)
       
+
 class BookingDeleteView(generics.RetrieveDestroyAPIView):
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Booking.objects.filter(student=self.request.user)
+        return Booking.objects.filter(
+            student=self.request.user,
+            status='booked'
+        )
+
+    def perform_destroy(self, instance):
+        instance.status = 'cancelled'
+        instance.save()
        
 class SessionCreateView(generics.CreateAPIView):
     queryset = Session.objects.all()

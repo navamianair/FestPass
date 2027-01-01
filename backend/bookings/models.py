@@ -13,7 +13,14 @@ class Session(models.Model):
         return self.title
 
 
+
 class Booking(models.Model):
+
+    STATUS_CHOICES = [
+        ('booked', 'Booked'),
+        ('cancelled', 'Cancelled'),
+    ]
+
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE
@@ -24,5 +31,11 @@ class Booking(models.Model):
         on_delete=models.CASCADE
     )
 
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='booked'
+    )
+
     def __str__(self):
-        return f"{self.student} - {self.session}"
+        return f"{self.student} - {self.session} ({self.status})"

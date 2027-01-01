@@ -206,39 +206,43 @@ async function displayBookings() {
 
     try {
 
-        // Get bookings and sessions from Django
         const bookingData = await getMyBookings();
         const sessionData = await getSessions();
-        // Update student profile information
-const profileUsername = document.getElementById("profile-username");
-const totalBookings = document.getElementById("total-bookings");
-const upcomingSessions = document.getElementById("upcoming-sessions");
 
-if (profileUsername) {
-    profileUsername.textContent =
-        localStorage.getItem("festpass_username") || "Student";
-}
+        const now = new Date();
 
-if (totalBookings) {
-    totalBookings.textContent = bookingData.length;
-}
+        // Update student profile
+        const profileUsername = document.getElementById("profile-username");
+        const totalBookings = document.getElementById("total-bookings");
+        const upcomingSessions = document.getElementById("upcoming-sessions");
 
-if (upcomingSessions) {
+        if (profileUsername) {
+            profileUsername.textContent =
+                localStorage.getItem("festpass_username") || "Student";
+        }
 
-    const now = new Date();
-
-    const upcomingCount = bookingData.filter(function(booking) {
-
-        const session = sessionData.find(function(item) {
-            return item.id === booking.session;
+        const activeBookings = bookingData.filter(function(booking) {
+            return booking.status !== "cancelled";
         });
 
-        return session && new Date(session.starts_at) > now;
+        if (totalBookings) {
+            totalBookings.textContent = activeBookings.length;
+        }
 
-    }).length;
+        if (upcomingSessions) {
 
-    upcomingSessions.textContent = upcomingCount;
-}
+            const upcomingCount = activeBookings.filter(function(booking) {
+
+                const session = sessionData.find(function(item) {
+                    return item.id === booking.session;
+                });
+
+                return session && new Date(session.starts_at) > now;
+
+            }).length;
+
+            upcomingSessions.textContent = upcomingCount;
+        }
 
         bookingList.innerHTML = "";
 
@@ -249,7 +253,6 @@ if (upcomingSessions) {
 
         bookingData.forEach(function(booking) {
 
-            // Find the session linked to this booking
             const session = sessionData.find(function(item) {
                 return item.id === booking.session;
             });
@@ -257,6 +260,21 @@ if (upcomingSessions) {
             if (!session) return;
 
             const formattedSession = formatSession(session);
+
+            const start = new Date(session.starts_at);
+            const end = new Date(session.ends_at);
+
+            let status;
+
+            if (booking.status === "cancelled") {
+                status = "Cancelled";
+            } else if (now < start) {
+                status = "Upcoming";
+            } else if (now >= start && now < end) {
+                status = "Ongoing";
+            } else {
+                status = "Completed";
+            }
 
             const card = document.createElement("div");
 
@@ -267,9 +285,13 @@ if (upcomingSessions) {
                 <p>Day: ${formattedSession.day}</p>
                 <p>Venue: ${formattedSession.venue}</p>
                 <p>Time: ${formattedSession.startTime} - ${formattedSession.endTime}</p>
-                <button onclick="cancelBookingFromPage(${booking.id})">
-                    Cancel Booking
-                </button>
+                <p><strong>Status:</strong> ${status}</p>
+
+                ${booking.status === "booked" && status !== "Completed" ? `
+                    <button onclick="cancelBookingFromPage(${booking.id})">
+                        Cancel Booking
+                    </button>
+                ` : ""}
             `;
 
             bookingList.appendChild(card);
@@ -280,8 +302,7 @@ if (upcomingSessions) {
 
         console.error("Error loading bookings:", error);
 
-        bookingList.innerHTML =
-            `<p>${error.message}</p>`;
+        bookingList.innerHTML = `<p>${error.message}</p>`;
 
     }
 }

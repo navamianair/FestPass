@@ -33,8 +33,9 @@ class SessionSerializer(serializers.ModelSerializer):
 
         if self.instance and capacity is not None:
             current_bookings = Booking.objects.filter(
-                session=self.instance
-            ).count()
+    session=self.instance,
+    status='booked'
+).count()
 
             if capacity < current_bookings:
                 raise serializers.ValidationError(
@@ -44,16 +45,20 @@ class SessionSerializer(serializers.ModelSerializer):
         return data
 
     def get_seats_left(self, obj):
-        booked_count = Booking.objects.filter(session=obj).count()
+        booked_count = Booking.objects.filter(
+    session=obj,
+    status='booked'
+).count()
         return max(obj.capacity - booked_count, 0)
+
 
 
 class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = ['id', 'student', 'session']
-        read_only_fields = ['student']
+        fields = ['id', 'student', 'session', 'status']
+        read_only_fields = ['student', 'status']
 
     def validate_session(self, value):
         request = self.context.get('request')
@@ -61,7 +66,8 @@ class BookingSerializer(serializers.ModelSerializer):
 
         already_booked = Booking.objects.filter(
             student=student,
-            session=value
+            session=value,
+            status='booked'
         ).exists()
 
         if already_booked:
@@ -70,9 +76,9 @@ class BookingSerializer(serializers.ModelSerializer):
             )
 
         current_bookings = Booking.objects.filter(
-            session=value
-        ).count()
-
+    session=value,
+    status='booked'
+).count()
         if current_bookings >= value.capacity:
             raise serializers.ValidationError(
                 "Sorry, this session is fully booked."
@@ -80,6 +86,7 @@ class BookingSerializer(serializers.ModelSerializer):
 
         overlapping_booking = Booking.objects.filter(
             student=student,
+            status='booked',
             session__starts_at__lt=value.ends_at,
             session__ends_at__gt=value.starts_at
         ).exists()
@@ -90,6 +97,7 @@ class BookingSerializer(serializers.ModelSerializer):
             )
 
         return value
+
 User = get_user_model()
 
 
